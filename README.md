@@ -35,6 +35,7 @@ This guide works alongside these others:
 * [Python and Node Tool Environments](https://github.com/ImmuneMoon/Python-and-Node-Tool-Environments) - Setting up the virtual environment PyInstaller runs in.
 * [Safer Package Installs with npm and pip](https://github.com/ImmuneMoon/Safer-Package-Installs-npm-and-pip) - Installing PyInstaller and your app's libraries safely.
 * [Publishing to GitHub with the GitHub CLI](https://github.com/ImmuneMoon/Publishing-to-GitHub-with-gh) - Signing in to `gh`, creating repositories, and releases.
+* [Hosting App Releases on Your Own Domain with Cloudflare R2](https://github.com/ImmuneMoon/Hosting-App-Releases-on-Your-Own-Domain) - Serving your installers and updates from your own domain instead of GitHub Releases, with a signed update list.
 * [CLI Cheat Sheet](https://github.com/ImmuneMoon/CLI-Cheat-Sheet) - Installing Python and Git with winget, plus everyday terminal commands.
 * [Batch Image and 3D Tools](https://github.com/ImmuneMoon/Batch-Image-and-3D-Tools-GIMP-Blender-Pillow#43-make-a-windows-ico-icon) - Building a multi-size `.ico` for your app with Pillow.
 * [Learn Game Development](https://github.com/ImmuneMoon/Learn-Game-Development#8-shipping-your-game) - Shipping a game, including Python games packaged with PyInstaller.
