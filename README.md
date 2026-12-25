@@ -103,22 +103,38 @@ release\*   ──gh release create─▶  a GitHub release people download from
 
 PyInstaller bundles whatever is installed in the Python environment it runs from. Install it in your app's own **virtual environment** (venv), next to only the libraries your app needs, so the build stays small and predictable. [Python and Node Tool Environments](https://github.com/ImmuneMoon/Python-and-Node-Tool-Environments#5-create-a-virtual-environment) explains virtual environments in more depth, and its [Section 9](https://github.com/ImmuneMoon/Python-and-Node-Tool-Environments#9-upgrade-rebuild-or-delete-a-venv) shows how to rebuild one cleanly before a release build.
 
+To open PowerShell in your project folder: in File Explorer, open the folder, click in the address bar at the top, type `powershell`, and press **Enter**. A PowerShell window opens in that folder. Type or paste each command below, and press **Enter** after each.
+
 1. Open PowerShell in your project folder and create the environment, if you haven't already:
    ```powershell
    cd <your-folder>
    python -m venv .venv
    .\.venv\Scripts\Activate.ps1
    ```
+   `cd <your-folder>` moves into your project folder (type its full path in place of `<your-folder>`; a window opened from the folder's address bar is there already). `python -m venv .venv` makes the environment in a new `.venv` folder. `.\.venv\Scripts\Activate.ps1` switches this window to it, until the window closes.
+   - **Went well:** no message from the first two lines, then the prompt starts with `(.venv)`.
+   - **`Python was not found; run without arguments to install from the Microsoft Store`:** Python isn't installed. The [CLI Cheat Sheet](https://github.com/ImmuneMoon/CLI-Cheat-Sheet) shows installing it with winget. Then open a new PowerShell window in the folder and start again.
+   - **`... cannot be loaded because running scripts is disabled on this system`:** run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (Section 14 explains it), then the activate line again.
+   - **The window:** keep it open for the next steps. If you close it, open PowerShell in the folder again and run `.\.venv\Scripts\Activate.ps1` again.
 2. Install your app's own libraries (for example from `requirements.txt`), then PyInstaller:
    ```powershell
    python -m pip install -r requirements.txt
    python -m pip install pyinstaller
    ```
+   The first line installs every library listed in your app's `requirements.txt` (`-r` means "read the list from this file"). The second installs PyInstaller. `python -m pip` runs the pip that belongs to the active venv.
+   - **Went well:** each ends with `Successfully installed` and the names and versions, or `Requirement already satisfied` if it was there already.
+   - **`ERROR: Could not open requirements file`:** your project has no `requirements.txt`. Install your app's libraries by name instead (`python -m pip install <library>`), then run the second line.
+   - **The window:** keep it open until the prompt comes back. Closing it stops the download.
+
    For checking what you install, see [Safer Package Installs with npm and pip](https://github.com/ImmuneMoon/Safer-Package-Installs-npm-and-pip).
 3. Check it worked:
    ```powershell
    python -m PyInstaller --version
    ```
+   This prints the installed PyInstaller's version.
+   - **Went well:** a version number starting with `6.`, and nothing else.
+   - **`No module named PyInstaller`:** the venv isn't active (the prompt doesn't start with `(.venv)`), or step 2 didn't finish. Activate it, and run step 2 again.
+   - **The window:** keep it open for Section 3.
 
 Notes:
 
@@ -132,6 +148,7 @@ Notes:
   dist/
   release/
   ```
+  `.gitignore` is a text file in your project's top folder that tells Git which files to leave out. If you have one, right-click it in File Explorer, choose **Open with**, then **Notepad**, and add the lines at the end. If you don't, open Notepad (press the **Windows key**, type `notepad`, press **Enter**), paste the lines, choose **File** ▸ **Save as**, open your project folder, set **Save as type** to **All files (\*.\*)**, type `.gitignore` as the **File name**, and click **Save**.
 
 ---
 
@@ -149,13 +166,20 @@ pyinstaller --onefile --windowed app.py
 | `--windowed` (`-w`, also `--noconsole`) | Doesn't open a console window. Use it for apps with their own window, such as Tkinter apps. Leave it off for command-line tools. |
 | `--name MyApp` (`-n`) | Names the `.exe` and the spec file. The default is the script's name. |
 
+Run it in the PowerShell window from Section 2, in your project folder, with `(.venv)` at the start of the prompt. `pyinstaller` is the program, the options are in the table above, and `app.py` is your main script.
+
+- **Went well:** many lines starting `INFO:` scroll past, ending with `Build complete! The results are available in:` and the path of the `dist` folder.
+- **`The term 'pyinstaller' is not recognized`:** the venv isn't active, or PyInstaller isn't installed in it (Section 2).
+- **An `ERROR:` line and no `Build complete!`:** read that line and the few above it; they usually name the missing file or module. Section 15 lists common causes.
+- **The window:** keep it open until the prompt comes back. Closing it stops the build.
+
 PyInstaller creates three things next to your script:
 
 - **`dist\app.exe`** is your app.
 - **`build\`** holds temporary files. You can delete it.
 - **`app.spec`** records the settings you used. Section 4 explains why it matters.
 
-> **If the windowed app closes without a message,** PyInstaller's docs suggest rebuilding without `--windowed` and running the `.exe` from a terminal, so you can read the error.
+> **If the windowed app closes without a message,** PyInstaller's docs suggest rebuilding without `--windowed` and running the `.exe` from a terminal, so you can read the error. In PowerShell in your project folder, type `.\dist\app.exe` (your `.exe`'s name) and press **Enter**. The error stays in the window after the app closes.
 
 ### One file or one folder?
 
@@ -179,14 +203,22 @@ The **spec file** is a small Python file that holds every build setting: which s
    pyi-makespec --windowed --name MyApp --icon app.ico app.py
    ```
    This writes `MyApp.spec`. Add `--onefile` if you want a single `.exe`, and `--add-data` for data files (Section 5).
+   `pyi-makespec` comes with PyInstaller and writes the spec file only, without building. `--icon app.ico` needs an `app.ico` file in the project folder (5.3 shows how to make one). Run it in the same PowerShell window, with the venv active.
+   - **Went well:** a line starting `Wrote` with the path to `MyApp.spec`.
+   - **`The term 'pyi-makespec' is not recognized`:** the venv isn't active (Section 2).
+   - **The window:** keep it open for step 2.
 2. Build from it:
    ```powershell
    python -m PyInstaller MyApp.spec --clean --noconfirm
    ```
    - `--clean` clears PyInstaller's cache and temporary files first, so nothing stale sneaks into the build.
    - `--noconfirm` (`-y`) replaces the old `dist\MyApp` folder without asking, which scripts need.
+   - Without `--noconfirm`, PyInstaller warns that the output folder `and ALL ITS CONTENTS will be REMOVED!` and asks `Continue? (y/N)`. Typing `y` and **Enter** replaces it; anything else stops the build.
+   - **Went well:** the `INFO:` lines end with `Build complete! The results are available in:` and the path of the `dist` folder. Your app is `dist\MyApp\MyApp.exe`.
+   - **An `ERROR:` line and no `Build complete!`:** read that line; a wrong icon or data file path in the spec is a common cause. Section 15 lists others.
+   - **The window:** keep it open until the prompt comes back. Closing it stops the build.
 
-When you build from a spec file, PyInstaller **ignores most command-line options**, because the spec already holds them. Only these still apply: `--distpath`, `--workpath`, `--noconfirm`, `--clean`, `--upx-dir` and `--log-level`. To change the icon or data files, edit the spec.
+When you build from a spec file, PyInstaller **ignores most command-line options**, because the spec already holds them. Only these still apply: `--distpath`, `--workpath`, `--noconfirm`, `--clean`, `--upx-dir` and `--log-level`. To change the icon or data files, edit the spec: in File Explorer, right-click `MyApp.spec`, choose **Open with**, then **Notepad**, make the change, and save with **Ctrl+S**.
 
 > **Don't run `pyinstaller app.py` again** once you've edited the spec. Building from the script writes a fresh spec file over yours. Build from `MyApp.spec` from now on.
 
@@ -278,7 +310,7 @@ What helps:
 1. **Ship a one-folder build inside an installer** rather than a lone one-file `.exe`. It isn't a guarantee, but it removes the unpack-and-run step.
 2. **Keep PyInstaller up to date,** and build in a clean virtual environment.
 3. **Sign your files** if you can (Section 12).
-4. **Report false positives.** For Microsoft Defender, use the [Microsoft Security Intelligence submission portal](https://www.microsoft.com/en-us/wdsi/filesubmission) and choose **Incorrectly detected as malware/malicious**. Other antivirus vendors have their own forms.
+4. **Report false positives.** For Microsoft Defender, use the [Microsoft Security Intelligence submission portal](https://www.microsoft.com/en-us/wdsi/filesubmission) and choose **Incorrectly detected as malware/malicious**. Other antivirus vendors have their own forms. The link opens the portal in your web browser; it asks you to sign in with a Microsoft account before you can submit (unsure).
 5. **Publish SHA-256 hashes** of your files with each release (Section 13), so people can check they got the file you built.
 
 If a build fails with "access denied" or "file in use" errors, an antivirus scanning the `build` folder can be the cause. Run the build again. Recent PyInstaller versions retry automatically for this.
@@ -290,15 +322,25 @@ If a build fails with "access denied" or "file in use" errors, an antivirus scan
 Your own PC is the worst place to test. It has Python, every library, your fonts and your files at their original paths, so a missing data file can go unnoticed. Test somewhere that has none of that:
 
 - **Windows Sandbox** (Windows 11 or 10 **Pro**, **Enterprise** or **Education**; not Home). Turn it on in **Turn Windows features on or off** ▸ **Windows Sandbox**, then restart. Each launch is a fresh copy of Windows, and everything is deleted when you close it. Copy your installer and paste it into the Sandbox window.
+  - **To turn it on:** press the **Windows key**, type `Turn Windows features on or off`, and press **Enter**. Tick **Windows Sandbox**, click **OK**, wait for **Windows completed the requested changes.**, then click **Restart now**.
+  - **If Windows Sandbox is greyed out,** virtualization is turned off in your PC's firmware (BIOS or UEFI) settings. The key that opens them is shown on screen as the PC starts, and differs by maker. If it isn't in the list at all, your Windows edition is Home.
+  - **To start it** after the restart: press the **Windows key**, type `Windows Sandbox`, and press **Enter**. Wait for a Windows desktop to appear inside its window. In File Explorer on your own PC, click your installer and press **Ctrl+C**, then click the Sandbox's desktop and press **Ctrl+V**.
+  - **Closing it** asks you to confirm that everything in it will be discarded. Click **OK** (unsure of the button's label).
 - **A virtual machine**, or **a second PC** without Python installed.
+  - **If you carry the installer over on a USB stick,** eject it before unplugging it, on each PC: in File Explorer, right-click the drive, choose **Eject**, and wait for the **Safe to remove hardware** notice. A **Problem Ejecting** notice means a file on the stick is still open; close it and eject again.
 
 Then check:
 
 1. The installer runs, and the app starts from the **Start menu** shortcut.
+   - Double-click the installer. If **Windows protected your PC** appears, click **More info** ▸ **Run anyway** (Section 12). Windows then asks **Do you want to allow this app to make changes to your device?**: **Yes** lets it install to **Program Files**, **No** cancels.
+   - With the script from Section 9, the wizard's pages are typically (unsure, they vary by Inno Setup version and settings): **Select Destination Location** (where to install; keep the default), **Select Start Menu Folder** (the shortcut's folder; keep the default), **Ready to Install** (click **Install**), then the last page (click **Finish**).
+   - To find the shortcut: press the **Windows key**, type your app's name (`AppName`), and press **Enter**.
 2. Every feature that loads a data file, image or icon works.
 3. The window and taskbar icons are right.
 4. Settings save and load again after restarting the app.
 5. The app uninstalls cleanly from **Settings** ▸ **Apps** ▸ **Installed apps**.
+   - Press **Windows key + I** to open **Settings**, click **Apps**, then **Installed apps** (on Windows 10, **Apps & features**). Find your app by its `AppName`, click **...** next to it (on Windows 10, click the app), choose **Uninstall**, then **Uninstall** again.
+   - The uninstaller asks **Are you sure you want to completely remove My App and all of its components?** (with your app's name): **Yes** removes it, **No** stops. It ends with **My App was successfully removed from your computer.**
 
 ---
 
@@ -306,16 +348,30 @@ Then check:
 
 Inno Setup comes in two current versions: **Inno Setup 7** (7.1.1, the one its site recommends) and **Inno Setup 6** (6.7.4, still offered). The scripts in this guide work in both.
 
+Steps 1 and 2 run in PowerShell. To open it: press the **Windows key**, type `powershell`, and press **Enter**.
+
 1. Install it with winget, in PowerShell:
    ```powershell
    winget install --id JRSoftware.InnoSetup.7 -e
    ```
    For Inno Setup 6, use the ID `JRSoftware.InnoSetup` instead. Or download the installer from [jrsoftware.org/isdl.php](https://jrsoftware.org/isdl.php).
+
+   `winget install` downloads and installs a program; `--id` names the exact package, and `-e` (exact) matches that ID only.
+   - **First time using winget,** it may ask `Do you agree to all the source agreements terms?`: `Y` and **Enter** accepts the package sources' terms and carries on, `N` stops.
+   - Windows may ask **Do you want to allow this app to make changes to your device?** (unsure, it depends on the install): **Yes** lets it finish, **No** cancels.
+   - **Went well:** `Successfully installed`.
+   - **`No package found matching input criteria.`:** the ID is mistyped. Copy it from the command above.
+   - **The window:** keep it open for step 2.
+   - **If you use the downloaded installer:** open your web browser, type `jrsoftware.org/isdl.php` in the address bar, press **Enter**, and download the installer it recommends. Double-click it in your **Downloads** folder. It asks whether to install for you only or for all users (unsure of the exact wording), then shows the usual setup pages: the license (accept it to go on), the install folder, the Start menu folder, and **Install**. Keeping the defaults is fine.
 2. Find the command-line compiler, **`ISCC.exe`**. The installer doesn't add it to your PATH, so you'll call it by its full path. A machine-wide Inno Setup 6 install is typically at `C:\Program Files (x86)\Inno Setup 6\ISCC.exe`. To find yours:
    ```powershell
    Get-ChildItem "C:\Program Files*\Inno Setup*\ISCC.exe",
      "$env:LOCALAPPDATA\Programs\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue
    ```
+   `Get-ChildItem` lists files. Here it looks for `ISCC.exe` in the usual install folders, where `*` matches any text, so `Inno Setup 6` and `Inno Setup 7` both match. `-ErrorAction SilentlyContinue` hides errors for folders that don't exist. Paste both lines at once, then press **Enter**.
+   - **Went well:** a `Directory:` line naming a folder, then a row ending in `ISCC.exe`. That folder plus `\ISCC.exe` is the full path. If it isn't `C:\Program Files (x86)\Inno Setup 6\ISCC.exe`, use yours wherever this guide shows that path (Sections 10 and 14).
+   - **Nothing printed:** Inno Setup isn't in those folders. Check that step 1 said `Successfully installed`, and open a new PowerShell window to try again.
+   - **The window** can be closed afterwards.
 
 ### Using it portable
 
@@ -324,6 +380,13 @@ Inno Setup's own installer has a **portable mode**: it installs to a folder of y
 ```powershell
 .\<innosetup-installer>.exe /PORTABLE=1 /CURRENTUSER /DIR="C:\Tools\InnoSetup"
 ```
+
+To run it: in File Explorer, open your **Downloads** folder, click in the address bar at the top, type `powershell`, and press **Enter**. Replace `<innosetup-installer>` with the downloaded file's name (type its first letters and press **Tab** to fill in the rest).
+
+- `.\` runs a program from this folder. `/PORTABLE=1` turns on portable mode, `/CURRENTUSER` installs for your account only, so it doesn't need administrator rights, and `/DIR=` sets the folder.
+- **Went well:** the setup wizard opens with the folder already filled in. Click through its pages (unsure which ones it shows in portable mode) and **Finish**. Then `C:\Tools\InnoSetup` holds `ISCC.exe`.
+- **`The term '.\...' is not recognized`:** the file name is wrong, or the window isn't in your Downloads folder.
+- **The window** can be closed once the wizard has finished.
 
 `ISCC.exe` is then at `C:\Tools\InnoSetup\ISCC.exe`. To remove it, delete the folder.
 
@@ -356,6 +419,8 @@ Source: "dist\MyApp\*"; DestDir: "{app}"; \
 Name: "{group}\My App"; Filename: "{app}\MyApp.exe"
 ```
 
+To save it: open Notepad (press the **Windows key**, type `notepad`, press **Enter**), paste the script, choose **File** ▸ **Save as**, open your project folder, set **Save as type** to **All files (\*.\*)** so Notepad doesn't add `.txt`, type `installer.iss` as the **File name**, and click **Save**.
+
 ### The [Setup] section
 
 | Line | What it does |
@@ -379,7 +444,7 @@ The `#ifndef … #endif` lines at the top use Inno Setup's **preprocessor**. The
 
 ### Useful extras
 
-Add any of these under `[Setup]`:
+Add any of these under `[Setup]` (in Notepad, paste them on new lines below `OutputBaseFilename`, change `<your-name>` to yours, and save with **Ctrl+S**):
 
 ```ini
 AppPublisher=<your-name>
@@ -395,7 +460,7 @@ WizardStyle=modern
 - **The two `Architectures…` lines** are for 64-bit apps, which most PyInstaller and Electron builds are. They install to `C:\Program Files` rather than `C:\Program Files (x86)`, and stop the installer running on 32-bit Windows. `x64compatible` needs Inno Setup 6.3 or later.
 - **`AppId`** (not shown) identifies your app for upgrades. It defaults to `AppName`. If you set it, never change it, or new versions will install alongside old ones instead of upgrading them.
 
-The Inno Setup app's **Script Wizard** can also generate a fuller script for you, with a ready-made `AppId`.
+The Inno Setup app's **Script Wizard** can also generate a fuller script for you, with a ready-made `AppId`. To open the app: press the **Windows key**, type `Inno Setup Compiler`, and press **Enter**. Its start window offers to create a new script with the Script Wizard (unsure of the exact wording).
 
 ---
 
@@ -405,6 +470,11 @@ The Inno Setup app's **Script Wizard** can also generate a fuller script for you
    ```powershell
    & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
    ```
+   Run it in PowerShell in your project folder (the folder with `installer.iss`), using your own path to `ISCC.exe` from Section 8.
+   - **Went well:** a list of what it's compiling, ending with `Successful compile` and the time taken, then `Resulting Setup program filename is:` and the setup file's path.
+   - **`The term '...ISCC.exe' is not recognized`:** the path is wrong. Use the one Section 8's step 2 found.
+   - **A line starting `Error on line`:** it names the line in `installer.iss` and the problem. A `Source` path with no files usually means the app isn't built yet (Section 4). Fix it, save, and run it again.
+   - **The window:** keep it open until the prompt comes back. Closing it stops the compile.
 2. The setup file appears in an `Output` folder next to the script, unless the script sets `OutputDir`.
 
 ### Command-line switches
@@ -426,9 +496,11 @@ $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
 & $iscc /DMyAppVersion=1.2.0 /Orelease /FMyApp-Setup-1.2.0 installer.iss
 ```
 
+The first line stores the compiler's path in `$iscc`, a variable for this window only, so the second line can use it. The switches are from the table above: the version, the `release` folder, and the setup file's name. The output is the same as above, ending with the path in `release`.
+
 If a value contains spaces, quote the whole switch: `"/OC:\My Builds"`.
 
-`ISCC` exits with **0** on success, **1** for bad switches or a fatal error, and **2** if the compile failed. In PowerShell, check `$LASTEXITCODE` after it runs (Section 14 does this).
+`ISCC` exits with **0** on success, **1** for bad switches or a fatal error, and **2** if the compile failed. In PowerShell, check `$LASTEXITCODE` after it runs (Section 14 does this): type `$LASTEXITCODE` and press **Enter**, and it prints the number.
 
 > **About `/Q`:** it only hides output, so it's optional. Some sandboxed automation environments, such as AI coding assistants' command sandboxes, block or flag commands that contain `/Q`. If yours does, leave it off.
 
@@ -452,6 +524,12 @@ A zip of the one-folder build gives people a **portable** copy that runs without
 | `-Path dist\MyApp\*` | The `\*` zips the folder's **contents**, so files sit at the top of the zip. Without it (`-Path dist\MyApp`), the zip contains a `MyApp` folder. |
 | `-DestinationPath` | The zip to create. `.zip` is added if you leave it off. |
 | `-Force` | Replaces the zip if it already exists. Without it, the command stops with an error. |
+
+Run both in PowerShell in your project folder. In step 1, `New-Item -ItemType Directory` makes a folder named `release`, `-Force` means no error if it's there already, and `| Out-Null` hides the line it would print.
+
+- **Went well:** nothing printed. A progress bar may show at the top while it zips, then the prompt comes back, and `release\MyApp-1.2.0.zip` is in the folder.
+- **`The path ... either does not exist or is not a valid file system path`:** there's no `dist\MyApp` here. Build the app first (Section 4), or check the window is in your project folder.
+- **The window:** keep it open until the prompt comes back, then it can be closed.
 
 Two limits to know about:
 
@@ -487,6 +565,8 @@ The big difference comes with updates. **Signed files build reputation for your 
 
 `signtool.exe` comes with the [Windows SDK](https://developer.microsoft.com/windows/downloads/windows-sdk). It's installed under a path like `C:\Program Files (x86)\Windows Kits\10\bin\<version>\x64\` and isn't on your PATH, so run it by its full path or from that folder:
 
+To install it, open the link in your web browser, download the Windows SDK installer, and run it. On its list of features, **Windows SDK Signing Tools for Desktop Apps** is the one that holds `signtool` (unsure of the installer's other pages).
+
 ```cmd
 signtool sign /fd SHA256 /tr <timestamp-url> /td SHA256 /a dist\MyApp\MyApp.exe
 signtool verify /pa /v dist\MyApp\MyApp.exe
@@ -501,6 +581,13 @@ signtool verify /pa /v dist\MyApp\MyApp.exe
 | `/n "<name>"` | Picks a certificate by its subject name instead. |
 | `/f <file.pfx>` | Uses a certificate file instead. Avoid typing its password on the command line, where it's saved in your shell history. |
 | `verify /pa` | Checks the signature with the standard Windows policy. |
+
+These lines are for **Command Prompt**: in File Explorer, open your project folder, click in the address bar at the top, type `cmd`, and press **Enter**. In place of `signtool`, type its full path in quotes, such as `"C:\Program Files (x86)\Windows Kits\10\bin\<version>\x64\signtool.exe"`, with the highest `<version>` folder you find there. The first line signs the file, and the second checks it.
+
+- **Went well:** `Successfully signed:` and the file's path; then `Successfully verified:` and the path.
+- **`SignTool Error: No certificates were found that met all the given criteria.`:** no code signing certificate is installed for your account, or `/n` doesn't match its name.
+- **`'signtool' is not recognized as an internal or external command`:** use its full path, as above.
+- **The window** can be closed once both lines succeed.
 
 **Always timestamp.** Without a timestamp, the signature becomes invalid when the certificate expires, and Windows treats the file as unsigned.
 
@@ -526,6 +613,10 @@ If you ship unsigned:
    ```powershell
    Get-FileHash release\* -Algorithm SHA256 | Format-Table Hash, Path
    ```
+   Run it in PowerShell in your project folder. `Get-FileHash` works out a SHA-256 fingerprint of each file in `release`, and `Format-Table Hash, Path` shows just those two columns.
+   - **Went well:** a table with **Hash** and **Path** columns, one row per file, each hash 64 characters. Copy them into your release notes.
+   - **Paths cut off with `...`:** widen the window, and run it again.
+   - **The window** can be closed afterwards.
 
 ---
 
@@ -543,7 +634,15 @@ gh release create v1.2.0 release\MyApp-Setup-1.2.0.exe release\MyApp-1.2.0.zip `
 - **`v1.2.0`** is the tag. If it doesn't exist yet, GitHub creates it from the latest commit on your default branch.
 - **The files** after the tag are uploaded as downloads. Each must be under 2 GiB.
 - **`--notes-file`** reads the description from a file, which is easier for hash lists. For a one-liner, use `--notes "Bug fixes"` instead.
-- Add **`--draft`** to check everything on GitHub before publishing.
+- Add **`--draft`** to check everything on GitHub before publishing. To publish the draft afterwards, open the address it prints in your browser, sign in to GitHub if asked, click the edit button for the release (unsure of its label), and click **Publish release**.
+
+Open PowerShell in your project folder (in File Explorer, open the folder, click in the address bar, type `powershell`, press **Enter**). The backtick (`` ` ``) at the end of the first line continues the command on the next line, so paste both lines together. `release-notes.md` is a text file you write yourself in the project folder, such as the hashes from Section 12 and a line on what changed; save it from Notepad as in Section 9.
+
+- **Went well:** it uploads the files, then prints the release's web address, `https://github.com/<owner>/<repo>/releases/tag/v1.2.0`. Open it in your browser to see the release on GitHub's website.
+- **`To get started with GitHub CLI, please run:  gh auth login`:** `gh` isn't signed in. The guide linked above covers it.
+- **A line mentioning `not a git repository`:** the window isn't in your project folder, or the folder isn't a Git repository on GitHub yet.
+- **An error naming `release-notes.md`:** that file isn't in the project folder. Make it, and run the command again.
+- **The window:** keep it open until the address prints. Closing it stops the upload. Then it can be closed.
 
 Commit your code, `installer.iss` and `MyApp.spec` to Git, but never `build\`, `dist\` or `release\`. Releases are where built files belong.
 
@@ -575,16 +674,29 @@ Compress-Archive -Force -Path dist\MyApp\* -DestinationPath $zip
 Get-FileHash release\* -Algorithm SHA256 | Format-Table Hash, Path
 ```
 
+Save it from Notepad as in Section 9, with `release.ps1` as the **File name** and **Save as type** set to **All files (\*.\*)**. Change the `$iscc` line to your own path to `ISCC.exe` from Section 8.
+
 Run it with the venv active:
 
 ```powershell
 .\release.ps1 -Version 1.2.0
 ```
 
+Run it in PowerShell in your project folder, with `(.venv)` at the start of the prompt (if not, run `.\.venv\Scripts\Activate.ps1` first). `.\release.ps1` runs the script from this folder, and `-Version 1.2.0` fills in its `$Version`.
+
+- `param(...)` at the top makes `-Version` required. If you leave it off, PowerShell asks `Supply values for the following parameters:` then `Version:`; type the version and press **Enter**.
+- `$ErrorActionPreference = "Stop"` and each `throw` stop the script at the first failure, so a broken build is never zipped.
+- **Went well:** PyInstaller's `Build complete!`, then ISCC's `Successful compile`, then the table of hashes.
+- **`PyInstaller failed`** or **`ISCC failed with code ...`:** scroll up to the first `ERROR:` or `Error on line` above it, and see Section 15.
+- **The window:** keep it open until the hashes print. Closing it stops the build.
+
 Then test the installer on a clean machine (Section 7) before running `gh release create` (Section 13). If you sign your files, add `signtool` after step 1 for the app and after step 2 for the installer.
 
 - **For a Node or Electron app,** replace step 1 with your app's own build command, and point `installer.iss` at its output folder.
 - **If PowerShell refuses to run the script** ("running scripts is disabled on this system"), allow your own scripts for your account with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+  - `RemoteSigned` lets scripts made on your own PC run, while scripts downloaded from the internet need a signature. `-Scope CurrentUser` changes it for your Windows account only.
+  - Windows PowerShell may ask `Do you want to change the execution policy?`, with `[Y] Yes` and `[N] No` among the choices: type `Y` and press **Enter** to change it; `N` (the default) leaves it as it was.
+  - **Went well:** the prompt comes back with no error. Run `.\release.ps1` again in the same window.
 
 ---
 
