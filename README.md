@@ -468,7 +468,7 @@ For users of the installer, the easiest update is simply a new installer. With t
 
 A **code signature** is a digital stamp on a `.exe`. It shows who published the file, and Windows can tell if anyone changed it afterwards. To sign, you need a **code signing certificate**, which proves your identity to Windows:
 
-- from a certificate authority such as DigiCert, Sectigo, GlobalSign or SSL.com, after they check your identity; or
+- from a certificate authority such as DigiCert, Sectigo, GlobalSign or SSL.com, after they check your identity. For a certificate in your company's name (OV or EV), expect the checks to take weeks, not days. Have ready a business phone on a mobile carrier's line, which they call, and a business listing such as a free D-U-N-S number from Dun & Bradstreet, which can itself take a few weeks; or
 - from **Artifact Signing** (formerly Trusted Signing), Microsoft's own service, which Microsoft says starts at US$9.99 a month.
 
 A **self-signed** certificate doesn't count: SmartScreen treats it the same as no signature.
