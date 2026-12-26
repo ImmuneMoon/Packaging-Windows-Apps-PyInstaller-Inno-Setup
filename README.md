@@ -363,13 +363,15 @@ Steps 1 and 2 run in PowerShell. To open it: press the **Windows key**, type `po
    - **`No package found matching input criteria.`:** the ID is mistyped. Copy it from the command above.
    - **The window:** keep it open for step 2.
    - **If you use the downloaded installer:** open your web browser, type `jrsoftware.org/isdl.php` in the address bar, press **Enter**, and download the installer it recommends. Double-click it in your **Downloads** folder. It asks whether to install for you only or for all users (unsure of the exact wording), then shows the usual setup pages: the license (accept it to go on), the install folder, the Start menu folder, and **Install**. Keeping the defaults is fine.
-2. Find the command-line compiler, **`ISCC.exe`**. The installer doesn't add it to your PATH, so you'll call it by its full path. A machine-wide Inno Setup 6 install is typically at `C:\Program Files (x86)\Inno Setup 6\ISCC.exe`. To find yours:
+2. Find the command-line compiler, **`ISCC.exe`**. The installer doesn't add it to your PATH, so you'll call it by its full path. This guide's commands use `C:\Program Files\Inno Setup 7\ISCC.exe`, where a machine-wide 64-bit Inno Setup 7 install is likely to put it (unsure). Inno Setup 6 uses `C:\Program Files (x86)\Inno Setup 6\ISCC.exe`. To find yours:
    ```powershell
    Get-ChildItem "C:\Program Files*\Inno Setup*\ISCC.exe",
-     "$env:LOCALAPPDATA\Programs\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue
+     "$env:LOCALAPPDATA\Programs\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue |
+     Select-Object -ExpandProperty FullName
    ```
-   `Get-ChildItem` lists files. Here it looks for `ISCC.exe` in the usual install folders, where `*` matches any text, so `Inno Setup 6` and `Inno Setup 7` both match. `-ErrorAction SilentlyContinue` hides errors for folders that don't exist. Paste both lines at once, then press **Enter**.
-   - **Went well:** a `Directory:` line naming a folder, then a row ending in `ISCC.exe`. That folder plus `\ISCC.exe` is the full path. If it isn't `C:\Program Files (x86)\Inno Setup 6\ISCC.exe`, use yours wherever this guide shows that path (Sections 10 and 14).
+   `Get-ChildItem` lists files. Here it looks for `ISCC.exe` in the usual install folders, where `*` matches any text, so `Inno Setup 6` and `Inno Setup 7` both match. `-ErrorAction SilentlyContinue` hides errors for folders that don't exist. The `|` passes what it finds to `Select-Object -ExpandProperty FullName`, which prints just each file's full path. Paste all three lines at once, then press **Enter**.
+   - **Went well:** one line per install, each a full path ending in `ISCC.exe`, such as `C:\Program Files\Inno Setup 7\ISCC.exe`. If yours differs from that, select it with the mouse, press **Ctrl+C** to copy it, and paste it over that path wherever this guide shows it (Sections 10 and 14).
+   - **Two lines:** both versions are installed. Use the one with `Inno Setup 7` in it.
    - **Nothing printed:** Inno Setup isn't in those folders. Check that step 1 said `Successfully installed`, and open a new PowerShell window to try again.
    - **The window** can be closed afterwards.
 
@@ -468,7 +470,7 @@ The Inno Setup app's **Script Wizard** can also generate a fuller script for you
 
 1. Run `ISCC.exe` with your script. The `&` lets PowerShell run a program whose path has spaces:
    ```powershell
-   & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+   & "C:\Program Files\Inno Setup 7\ISCC.exe" installer.iss
    ```
    Run it in PowerShell in your project folder (the folder with `installer.iss`), using your own path to `ISCC.exe` from Section 8.
    - **Went well:** a list of what it's compiling, ending with `Successful compile` and the time taken, then `Resulting Setup program filename is:` and the setup file's path.
@@ -492,7 +494,7 @@ There's no space between a switch and its value. Short switches can start with `
 For example, to build version 1.2.0 into a `release` folder:
 
 ```powershell
-$iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+$iscc = "C:\Program Files\Inno Setup 7\ISCC.exe"
 & $iscc /DMyAppVersion=1.2.0 /Orelease /FMyApp-Setup-1.2.0 installer.iss
 ```
 
@@ -655,7 +657,7 @@ Once each step works by hand, a script makes every release the same. Save this a
 ```powershell
 param([Parameter(Mandatory)][string]$Version)
 $ErrorActionPreference = "Stop"
-$iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+$iscc = "C:\Program Files\Inno Setup 7\ISCC.exe"
 
 # 1. Build the app
 python -m PyInstaller MyApp.spec --clean --noconfirm
